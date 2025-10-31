@@ -1,11 +1,11 @@
+# app.py
 import streamlit as st
 import pandas as pd
-import matplotlib.pyplot as plt
 import random
 
 st.set_page_config(page_title="Option Manipulation Simulator", layout="centered")
 
-st.title("📉 Illiquid Option Manipulation Simulation")
+st.title("📉 Illiquid Option Manipulation Simulation (No matplotlib)")
 
 # Sidebar parameters
 st.sidebar.header("Simulation Parameters")
@@ -15,7 +15,7 @@ initial_ask = st.sidebar.number_input("Initial Ask", 0.0, 200.0, 80.0, 1.0)
 algo_step = st.sidebar.slider("Algo Aggressive Step", 0.5, 10.0, 2.0, 0.5)
 human_step = st.sidebar.slider("Human Chase Step", 0.5, 10.0, 1.5, 0.5)
 target_mult = st.sidebar.slider("Algo Flip Level (% of Fair Value)", 100, 200, 120, 5)
-max_steps = st.sidebar.slider("Max Steps", 10, 100, 30)
+max_steps = st.sidebar.slider("Max Steps", 10, 200, 30)
 run_sim = st.sidebar.button("▶️ Run Simulation")
 
 if run_sim:
@@ -94,4 +94,17 @@ if run_sim:
     st.subheader("📜 Simulation Event Log")
     st.dataframe(df, use_container_width=True)
 
-    # P
+    # Build a chart-friendly DataFrame: Price, Fair, Target
+    chart_df = pd.DataFrame({
+        "Price": df["Price"].values,
+        "Fair_Price": [fair_price] * len(df),
+        "Target_Flip": [target_flip] * len(df),
+    }, index=df["Step"].values)
+
+    st.subheader("📈 Market Price Path")
+    st.line_chart(chart_df)
+
+    st.success("✅ Simulation complete — chart created with Streamlit's native plotting (no matplotlib).")
+
+else:
+    st.info("👈 Adjust parameters in the sidebar and click **Run Simulation** to start.")
